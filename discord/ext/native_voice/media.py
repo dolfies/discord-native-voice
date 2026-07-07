@@ -283,14 +283,14 @@ class _PipeStats:
 
     def snapshot(self) -> dict[str, int | float]:
         return {
-            'pipeReadCount': self.read_count,
-            'pipeReadEmptyCount': self.read_empty_count,
-            'pipeReadMeanMs': self.read_total_ms / max(1, self.read_count),
-            'pipeReadMaxMs': self.read_max_ms,
-            'pipeWriteCount': self.write_count,
-            'pipeWriteMeanMs': self.write_total_ms / max(1, self.write_count),
-            'pipeWriteMaxMs': self.write_max_ms,
-            'pipeBytesWritten': self.bytes_written,
+            'pipe_read_count': self.read_count,
+            'pipe_read_empty_count': self.read_empty_count,
+            'pipe_read_mean_ms': self.read_total_ms / max(1, self.read_count),
+            'pipe_read_max_ms': self.read_max_ms,
+            'pipe_write_count': self.write_count,
+            'pipe_write_mean_ms': self.write_total_ms / max(1, self.write_count),
+            'pipe_write_max_ms': self.write_max_ms,
+            'pipe_bytes_written': self.bytes_written,
         }
 
 
@@ -313,11 +313,11 @@ class _EncodedFrameStats:
 
     def snapshot(self) -> dict[str, int | float]:
         return {
-            'encodedFrameReadCount': self.read_count,
-            'encodedFrameReadEmptyCount': self.read_empty_count,
-            'encodedFrameReadMeanMs': self.read_total_ms / max(1, self.read_count),
-            'encodedFrameReadMaxMs': self.read_max_ms,
-            'encodedFrameBytesRead': self.bytes_read,
+            'encoded_frame_read_count': self.read_count,
+            'encoded_frame_read_empty_count': self.read_empty_count,
+            'encoded_frame_read_mean_ms': self.read_total_ms / max(1, self.read_count),
+            'encoded_frame_read_max_ms': self.read_max_ms,
+            'encoded_frame_bytes_read': self.bytes_read,
         }
 
 
@@ -2550,16 +2550,16 @@ class FFmpegVideoSource(_VideoOnlySource):
             native_pipe_stats = pipe_stats()
             payload.update(
                 {
-                    'pipeReadCount': int(native_pipe_stats.get('readCount', 0) or 0),
-                    'pipeReadEmptyCount': int(native_pipe_stats.get('readEmptyCount', 0) or 0),
-                    'pipeReadMeanMs': float(native_pipe_stats.get('readTotalMs', 0.0) or 0.0)
-                    / max(1, int(native_pipe_stats.get('readCount', 0) or 0)),
-                    'pipeReadMaxMs': float(native_pipe_stats.get('readMaxMs', 0.0) or 0.0),
-                    'pipeWriteCount': int(native_pipe_stats.get('writeCount', 0) or 0),
-                    'pipeWriteMeanMs': float(native_pipe_stats.get('writeTotalMs', 0.0) or 0.0)
-                    / max(1, int(native_pipe_stats.get('writeCount', 0) or 0)),
-                    'pipeWriteMaxMs': float(native_pipe_stats.get('writeMaxMs', 0.0) or 0.0),
-                    'pipeBytesWritten': int(native_pipe_stats.get('bytesWritten', 0) or 0),
+                    'pipe_read_count': int(native_pipe_stats.get('read_count', 0) or 0),
+                    'pipe_read_empty_count': int(native_pipe_stats.get('read_empty_count', 0) or 0),
+                    'pipe_read_mean_ms': float(native_pipe_stats.get('read_total_ms', 0.0) or 0.0)
+                    / max(1, int(native_pipe_stats.get('read_count', 0) or 0)),
+                    'pipe_read_max_ms': float(native_pipe_stats.get('read_max_ms', 0.0) or 0.0),
+                    'pipe_write_count': int(native_pipe_stats.get('write_count', 0) or 0),
+                    'pipe_write_mean_ms': float(native_pipe_stats.get('write_total_ms', 0.0) or 0.0)
+                    / max(1, int(native_pipe_stats.get('write_count', 0) or 0)),
+                    'pipe_write_max_ms': float(native_pipe_stats.get('write_max_ms', 0.0) or 0.0),
+                    'pipe_bytes_written': int(native_pipe_stats.get('bytes_written', 0) or 0),
                 }
             )
         elif self._pipe_writer_thread is not None or self._pipe_stats.read_count or self._pipe_stats.write_count:

@@ -122,14 +122,14 @@ fn pipe_desktop_frames_to_handle(
 
 fn pipe_stats_dict<'py>(py: Python<'py>, stats: DesktopPipeStats) -> PyResult<Bound<'py, PyDict>> {
     let dict = PyDict::new(py);
-    dict.set_item("readCount", stats.read_count)?;
-    dict.set_item("readEmptyCount", stats.read_empty_count)?;
-    dict.set_item("readTotalMs", stats.read_total_ms)?;
-    dict.set_item("readMaxMs", stats.read_max_ms)?;
-    dict.set_item("writeCount", stats.write_count)?;
-    dict.set_item("writeTotalMs", stats.write_total_ms)?;
-    dict.set_item("writeMaxMs", stats.write_max_ms)?;
-    dict.set_item("bytesWritten", stats.bytes_written)?;
+    dict.set_item("read_count", stats.read_count)?;
+    dict.set_item("read_empty_count", stats.read_empty_count)?;
+    dict.set_item("read_total_ms", stats.read_total_ms)?;
+    dict.set_item("read_max_ms", stats.read_max_ms)?;
+    dict.set_item("write_count", stats.write_count)?;
+    dict.set_item("write_total_ms", stats.write_total_ms)?;
+    dict.set_item("write_max_ms", stats.write_max_ms)?;
+    dict.set_item("bytes_written", stats.bytes_written)?;
     Ok(dict)
 }
 
@@ -138,21 +138,21 @@ fn capture_stats_dict<'py>(
     stats: crate::capture::DesktopCaptureStats,
 ) -> PyResult<Bound<'py, PyDict>> {
     let dict = PyDict::new(py);
-    dict.set_item("framesReadTotal", stats.frames_read_total)?;
-    dict.set_item("framesCapturedTotal", stats.frames_captured_total)?;
-    dict.set_item("framesCopiedTotal", stats.frames_copied_total)?;
-    dict.set_item("framesReusedTotal", stats.frames_reused_total)?;
-    dict.set_item("pointerUpdatesTotal", stats.pointer_updates_total)?;
-    dict.set_item("captureAttemptsTotal", stats.capture_attempts_total)?;
-    dict.set_item("captureTimeoutsTotal", stats.capture_timeouts_total)?;
-    dict.set_item("captureCallMeanMs", stats.capture_call_mean_ms)?;
-    dict.set_item("captureCallMaxMs", stats.capture_call_max_ms)?;
-    dict.set_item("nv12ConversionCount", stats.nv12_conversion_count)?;
-    dict.set_item("nv12ConversionMeanMs", stats.nv12_conversion_mean_ms)?;
-    dict.set_item("nv12ConversionMaxMs", stats.nv12_conversion_max_ms)?;
-    dict.set_item("frameIntervalsCount", stats.frame_intervals_count)?;
-    dict.set_item("frameIntervalMeanMs", stats.frame_interval_mean_ms)?;
-    dict.set_item("frameIntervalStdevMs", stats.frame_interval_stdev_ms)?;
+    dict.set_item("frames_read_total", stats.frames_read_total)?;
+    dict.set_item("frames_captured_total", stats.frames_captured_total)?;
+    dict.set_item("frames_copied_total", stats.frames_copied_total)?;
+    dict.set_item("frames_reused_total", stats.frames_reused_total)?;
+    dict.set_item("pointer_updates_total", stats.pointer_updates_total)?;
+    dict.set_item("capture_attempts_total", stats.capture_attempts_total)?;
+    dict.set_item("capture_timeouts_total", stats.capture_timeouts_total)?;
+    dict.set_item("capture_call_mean_ms", stats.capture_call_mean_ms)?;
+    dict.set_item("capture_call_max_ms", stats.capture_call_max_ms)?;
+    dict.set_item("nv12_conversion_count", stats.nv12_conversion_count)?;
+    dict.set_item("nv12_conversion_mean_ms", stats.nv12_conversion_mean_ms)?;
+    dict.set_item("nv12_conversion_max_ms", stats.nv12_conversion_max_ms)?;
+    dict.set_item("frame_intervals_count", stats.frame_intervals_count)?;
+    dict.set_item("frame_interval_mean_ms", stats.frame_interval_mean_ms)?;
+    dict.set_item("frame_interval_stdev_ms", stats.frame_interval_stdev_ms)?;
     Ok(dict)
 }
 

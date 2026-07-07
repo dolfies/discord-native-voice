@@ -5,22 +5,32 @@ from typing import TypedDict
 
 IndexedDecryptedRTPPacket = tuple[int, int, bool, bool, int, int, int, bool, bytes, tuple[tuple[int, bytes], ...], bytes]
 
+class DesktopPipeStats(TypedDict):
+    read_count: int
+    read_empty_count: int
+    read_total_ms: float
+    read_max_ms: float
+    write_count: int
+    write_total_ms: float
+    write_max_ms: float
+    bytes_written: int
+
 class DesktopCaptureStats(TypedDict):
-    framesReadTotal: int
-    framesCapturedTotal: int
-    framesCopiedTotal: int
-    framesReusedTotal: int
-    pointerUpdatesTotal: int
-    captureAttemptsTotal: int
-    captureTimeoutsTotal: int
-    captureCallMeanMs: float
-    captureCallMaxMs: float
-    nv12ConversionCount: int
-    nv12ConversionMeanMs: float
-    nv12ConversionMaxMs: float
-    frameIntervalsCount: int
-    frameIntervalMeanMs: float
-    frameIntervalStdevMs: float
+    frames_read_total: int
+    frames_captured_total: int
+    frames_copied_total: int
+    frames_reused_total: int
+    pointer_updates_total: int
+    capture_attempts_total: int
+    capture_timeouts_total: int
+    capture_call_mean_ms: float
+    capture_call_max_ms: float
+    nv12_conversion_count: int
+    nv12_conversion_mean_ms: float
+    nv12_conversion_max_ms: float
+    frame_intervals_count: int
+    frame_interval_mean_ms: float
+    frame_interval_stdev_ms: float
 
 class TransportCrypto:
     def __init__(self, mode: str, key: bytes) -> None: ...
@@ -119,8 +129,8 @@ class DesktopFrameSource:
     def __init__(self, output_index: int, fps: int) -> None: ...
     def set_pixel_format(self, pixel_format: str) -> None: ...
     def read(self, size: int) -> bytes: ...
-    def write_to_handle(self, handle: int) -> dict[str, int | float]: ...
-    def pipe_stats(self) -> dict[str, int | float]: ...
+    def write_to_handle(self, handle: int) -> DesktopPipeStats: ...
+    def pipe_stats(self) -> DesktopPipeStats: ...
     def stats(self) -> DesktopCaptureStats: ...
     def close(self) -> None: ...
 
