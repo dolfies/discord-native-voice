@@ -222,7 +222,7 @@ fn validate_payload_type(payload_type: u16, name: &str) -> PyResult<u8> {
 }
 
 fn packet_error(error: PacketError) -> SendError {
-    SendError::Value(error.to_string())
+    SendError::Value(super::exception_message(error))
 }
 
 fn send_prepared_packets(

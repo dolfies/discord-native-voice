@@ -14,13 +14,13 @@ pub enum PacketError {
 impl fmt::Display for PacketError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::TooShort => write!(f, "Packet is too short"),
-            Self::InvalidVersion(version) => write!(f, "Invalid RTP version {version}"),
+            Self::TooShort => write!(f, "packet is too short"),
+            Self::InvalidVersion(version) => write!(f, "invalid RTP version {version}"),
             Self::TruncatedExtension => write!(f, "RTP extension header is truncated"),
-            Self::PayloadTooLarge => write!(f, "Payload is larger than the configured MTU"),
-            Self::EmptyFrame => write!(f, "Media frame is empty"),
-            Self::UnsupportedCodec => write!(f, "Unsupported codec"),
-            Self::InvalidPayload => write!(f, "Invalid media payload"),
+            Self::PayloadTooLarge => write!(f, "payload is larger than the configured MTU"),
+            Self::EmptyFrame => write!(f, "media frame is empty"),
+            Self::UnsupportedCodec => write!(f, "unsupported codec"),
+            Self::InvalidPayload => write!(f, "invalid media payload"),
         }
     }
 }

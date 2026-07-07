@@ -9,7 +9,7 @@ pub enum AudioError {
 impl fmt::Display for AudioError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::NotWholeFrame => write!(f, "Not a whole number of 16-bit PCM frames"),
+            Self::NotWholeFrame => write!(f, "not a whole number of 16-bit PCM frames"),
             Self::LengthMismatch => write!(f, "PCM fragments must have the same length"),
         }
     }
