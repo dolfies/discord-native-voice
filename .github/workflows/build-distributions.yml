@@ -53,19 +53,22 @@ jobs:
 
   linux:
     name: Linux ${{ matrix.platform.name }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.platform.runner }}
     strategy:
       fail-fast: false
       matrix:
-        platform: ${{ fromJSON(github.event_name == 'push' && '[{"name":"x86_64","archs":"x86_64","build":"cp310-manylinux_x86_64"},{"name":"armv7l","archs":"armv7l","build":"cp310-manylinux_armv7l"}]' || '[{"name":"x86_64","archs":"x86_64","build":"cp310-*"},{"name":"i686","archs":"i686","build":"cp310-*"},{"name":"aarch64","archs":"aarch64","build":"cp310-*"},{"name":"armv7l","archs":"armv7l","build":"cp310-*"}]') }}
+        # i686 is blocked on 26.04 until actions/runner-images#14790 is resolved
+        platform: ${{ fromJSON(github.event_name == 'push' && '[{"name":"x86_64","runner":"ubuntu-latest","archs":"x86_64","build":"cp310-manylinux_x86_64","qemu":""}]' || '[{"name":"x86_64","runner":"ubuntu-latest","archs":"x86_64","build":"cp310-*","qemu":""},{"name":"i686","runner":"ubuntu-24.04","archs":"i686","build":"cp310-*","qemu":""},{"name":"aarch64","runner":"ubuntu-24.04-arm","archs":"aarch64","build":"cp310-*","qemu":""},{"name":"armv7l","runner":"ubuntu-24.04-arm","archs":"armv7l","build":"cp310-*","qemu":""},{"name":"riscv64","runner":"ubuntu-latest","archs":"riscv64","build":"cp310-*","qemu":"riscv64"}]') }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
       - name: Set up QEMU
-        if: contains(matrix.platform.archs, 'aarch64') || contains(matrix.platform.archs, 'armv7l')
+        if: matrix.platform.qemu != ''
         uses: docker/setup-qemu-action@v4
+        with:
+          platforms: ${{ matrix.platform.qemu }}
 
       - name: Build wheels
         if: github.event_name == 'push'
@@ -128,11 +131,11 @@ jobs:
 
   windows:
     name: Windows ${{ matrix.platform.name }}
-    runs-on: windows-latest
+    runs-on: ${{ matrix.platform.runner }}
     strategy:
       fail-fast: false
       matrix:
-        platform: ${{ fromJSON(github.event_name == 'push' && '[{"name":"amd64","archs":"AMD64","rust_target":""}]' || '[{"name":"amd64","archs":"AMD64","rust_target":""},{"name":"x86","archs":"x86","rust_target":"i686-pc-windows-msvc"},{"name":"arm64","archs":"ARM64","rust_target":"aarch64-pc-windows-msvc"}]') }}
+        platform: ${{ fromJSON(github.event_name == 'push' && '[{"name":"amd64","runner":"windows-latest","archs":"AMD64","rust_target":""}]' || '[{"name":"amd64","runner":"windows-latest","archs":"AMD64","rust_target":""},{"name":"x86","runner":"windows-latest","archs":"x86","rust_target":"i686-pc-windows-msvc"},{"name":"arm64","runner":"windows-11-arm","archs":"ARM64","rust_target":""}]') }}
 
     steps:
       - name: Checkout repository
@@ -177,7 +180,7 @@ jobs:
             runner: macos-15-intel
             archs: x86_64
           - name: arm64
-            runner: macos-14
+            runner: macos-15
             archs: arm64
 
     steps:
@@ -196,5 +199,50 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: distributions-macos-${{ matrix.platform.name }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  ios:
+    name: iOS ${{ matrix.platform.name }}
+    if: github.event_name != 'push'
+    runs-on: ${{ matrix.platform.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - name: arm64-iphoneos
+            runner: macos-15
+            archs: arm64_iphoneos
+            rust_target: aarch64-apple-ios
+          - name: arm64-iphonesimulator
+            runner: macos-15
+            archs: arm64_iphonesimulator
+            rust_target: aarch64-apple-ios-sim
+          - name: x86_64-iphonesimulator
+            runner: macos-15-intel
+            archs: x86_64_iphonesimulator
+            rust_target: x86_64-apple-ios
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform.rust_target }}
+
+      - name: Build wheels
+        uses: pypa/cibuildwheel@v4.1.0
+        env:
+          CIBW_PLATFORM: ios
+          CIBW_BUILD: cp313-ios_*
+          CIBW_ARCHS_IOS: ${{ matrix.platform.archs }}
+          CARGO_BUILD_TARGET: ${{ matrix.platform.rust_target }}
+
+      - name: Upload wheels
+        uses: actions/upload-artifact@v7
+        with:
+          name: distributions-ios-${{ matrix.platform.name }}
           path: wheelhouse/*.whl
           if-no-files-found: error
