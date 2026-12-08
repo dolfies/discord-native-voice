@@ -205,8 +205,6 @@ class MediaPlayer(AudioPlayer):
             if now - target > frame_time * 2:
                 return now + frame_time
             return target + (int((now - target) // frame_time) + 1) * frame_time
-        if now - target > frame_time:
-            return now
         return target
 
     @staticmethod
@@ -219,8 +217,6 @@ class MediaPlayer(AudioPlayer):
 
     @staticmethod
     def _video_catchup_frames(source: MediaSource) -> int:
-        if not source.video_realtime:
-            return 1
         value = source.video_catchup_frames
         try:
             return max(1, min(int(value), 16))
