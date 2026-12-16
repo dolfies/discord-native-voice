@@ -1,0 +1,62 @@
+name: Rename
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ master ]
+
+# Runs do not need to be concurrent
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Replace instances
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+          git checkout -b temp master
+          rm -rf docs .github .readthedocs.yml tests
+          mv discord selfcord
+
+          sed -i \
+            -e 's/import discord/import selfcord/g' \
+            -e 's/from discord/from selfcord/g' \
+            -e 's/discord\.py-self/selfcord\.py/g' \
+            -e 's/discord-native-voice/selfcord-native-voice/g' \
+            -e '/\(discord\.com\|discord\.gg\|discord\.new\)/! s/discord\./selfcord\./g' \
+            $(find selfcord -name "*.py" -o -name "*.pyi")
+          sed -i -E \
+            -e '/http/!s/discord\.py-self/selfcord.py/g' \
+            -e '/http/!s/\bdiscord\b/selfcord/g' \
+            pyproject.toml
+          sed -i -e 's/discord\.py-self/selfcord.py/g' Cargo.toml
+
+      - name: Push changes
+        run: |
+          git add -A
+          tree=$(git write-tree)
+
+          if git rev-parse --verify -q origin/renamed >/dev/null; then
+            if [ "$(git rev-parse origin/renamed^{tree})" = "$tree" ]; then
+              echo "renamed branch is already up to date"
+              exit 0
+            fi
+            commit=$(git commit-tree "$tree" -p origin/renamed -m "Synchronize selfcord")
+          else
+            commit=$(git commit-tree "$tree" -m "Synchronize selfcord")
+          fi
+
+          git push origin "$commit:refs/heads/renamed"
