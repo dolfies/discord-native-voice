@@ -40,9 +40,15 @@ jobs:
             $(find selfcord -name "*.py" -o -name "*.pyi")
           sed -i -E \
             -e '/http/!s/discord\.py-self/selfcord.py/g' \
+            -e '/http/!s/discord-native-voice/selfcord-native-voice/g' \
             -e '/http/!s/\bdiscord\b/selfcord/g' \
-            pyproject.toml
-          sed -i -e 's/discord\.py-self/selfcord.py/g' Cargo.toml
+            -e 's/\[discord\.py-self\]/[selfcord.py]/g' \
+            -e 's/\[discord-native-voice\]/[selfcord-native-voice]/g' \
+            pyproject.toml README.md
+          sed -i -E \
+            -e 's/discord\.py-self/selfcord.py/g' \
+            -e 's/discord-native-voice/selfcord-native-voice/g' \
+            Cargo.toml Cargo.lock
 
       - name: Push changes
         run: |
